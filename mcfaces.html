@@ -661,7 +661,13 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; m
     <!-- 2. Face Photo -->
     <div class="step step-dim" id="step2">
     <div class="sec-title">2.  Face Photo</div>
-    <button class="btn btn-blue" id="face-btn">Upload Face Photo</button>
+    <div style="position:relative;display:flex;gap:0;width:100%">
+      <button class="btn btn-blue" id="face-btn" style="flex:1;border-top-right-radius:0;border-bottom-right-radius:0">Upload Face Photo</button>
+      <button class="btn btn-blue" id="face-btn-caret" aria-label="More options" style="width:36px;flex:0 0 36px;border-top-left-radius:0;border-bottom-left-radius:0;border-left:1px solid rgba(255,255,255,0.35);padding:8px 0">▾</button>
+      <div id="face-menu" style="display:none;position:absolute;top:calc(100% + 2px);right:0;left:0;background:#2a2a2a;border:1px solid #555;border-radius:5px;z-index:50;box-shadow:0 4px 12px rgba(0,0,0,0.4);overflow:hidden">
+        <button id="no-face-btn" style="display:block;width:100%;background:none;border:none;color:#ddd;padding:10px 12px;text-align:left;cursor:pointer;font-size:0.85rem">Use Skin Alone (No Face)</button>
+      </div>
+    </div>
     <div class="file-lbl" id="face-lbl" style="text-align:center">No Photo Loaded</div>
 
     <div id="before-box" style="display:none"></div>
@@ -1795,6 +1801,34 @@ document.getElementById('face-btn').addEventListener('click', () => {
   _facePickerOpen = true;
   document.getElementById('face-file').click();
 });
+// Split-button caret: toggle "No Face" menu
+document.getElementById('face-btn-caret').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const m = document.getElementById('face-menu');
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+});
+document.addEventListener('click', (e) => {
+  const m = document.getElementById('face-menu');
+  if (m.style.display !== 'none' && !m.contains(e.target) && e.target.id !== 'face-btn-caret') {
+    m.style.display = 'none';
+  }
+});
+// "Use Skin Alone" — skip cutout/face-api, mark step 2 complete with no face image
+document.getElementById('no-face-btn').addEventListener('click', () => {
+  document.getElementById('face-menu').style.display = 'none';
+  document.getElementById('no-skin-hint').classList.remove('show');
+  S.faceOrig = null; S.faceCur = null;
+  S.faceScalePct = 100; S.faceRot = 0;
+  S.faceBright = 1; S.faceSat = 1; S.faceWarmth = 0;
+  S.hasFace = true; S.faceProcessing = false;
+  document.getElementById('face-lbl').textContent = 'Using skin only — no face';
+  document.getElementById('face-btn').textContent = 'No Face (skin only)';
+  // Close drawer on mobile
+  document.getElementById('sidebar').classList.remove('drawer-open');
+  const lbl = document.querySelector('.drawer-label');
+  if (lbl) lbl.textContent = '▲ Open';
+  markDirty(); setStep(3); updateButtons();
+});
 // If user cancels the file picker, hide loading and restore state
 window.addEventListener('focus', () => {
   if (!_facePickerOpen) return;
@@ -2091,10 +2125,11 @@ function setStep(activeId) {
 
 function updateButtons(){
   const hasF = S.hasFace;
+  const hasFaceImg = hasF && !!S.faceCur; // gates face-adjustment controls (no-face mode disables them)
   document.querySelector('.viewer-wrap').classList.toggle('face-loaded', hasF);
-  document.getElementById('size-down-btn').disabled = !hasF;
-  document.getElementById('size-up-btn').disabled   = !hasF;
-  document.querySelectorAll('.adj-btn').forEach(b => b.disabled = !hasF);
+  document.getElementById('size-down-btn').disabled = !hasFaceImg;
+  document.getElementById('size-up-btn').disabled   = !hasFaceImg;
+  document.querySelectorAll('.adj-btn').forEach(b => b.disabled = !hasFaceImg);
   // Smiley hint: show until both skin AND face are loaded
   const showHint = !S.hasSkin || (!S.hasFace && !S.faceProcessing);
   document.getElementById('no-skin-hint').classList.toggle('show', showHint);
