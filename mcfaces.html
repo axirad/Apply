@@ -658,23 +658,15 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; m
 
     <div class="divider"></div>
 
-    <!-- 2. Face Photo -->
+    <!-- 2. Add a Face — Optional -->
     <div class="step step-dim" id="step2">
-    <div class="sec-title">2.  Face Photo</div>
+    <div class="sec-title">2.  Add a Face <span style="font-weight:400;opacity:0.7;font-size:0.82em">— optional</span></div>
     <button class="btn btn-blue" id="face-btn" style="width:100%">Upload Face Photo</button>
     <div class="file-lbl" id="face-lbl" style="text-align:center">No Photo Loaded</div>
+    <div class="file-lbl" style="text-align:center;font-size:0.8rem;opacity:0.75">Optional — or just hit Buy Now to order the character as-is.</div>
 
     <div id="before-box" style="display:none"></div>
     <div id="after-box" style="display:none"></div>
-    </div>
-
-    <div class="divider"></div>
-
-    <!-- 3. Skin Only — No Face (alternative to the Face Photo step) -->
-    <div class="step" id="step-noface">
-    <div class="sec-title">3.  Skin Only — No Face</div>
-    <button class="btn btn-gray" id="no-face-btn" style="width:100%">Use Skin Alone (No Face)</button>
-    <div class="file-lbl" style="text-align:center;font-size:0.8rem;opacity:0.8">Order the character as-is — skip the face</div>
     </div>
 
     <div id="step3" style="display:none"></div>
@@ -682,7 +674,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; m
     <!-- Buy Now CTA — pinned at bottom of drawer -->
     <div class="buy-cta">
       <button class="buy-btn" id="buy-btn">Buy Now</button>
-      <div class="buy-price">$29.95</div>
+      <div class="buy-price">$24.95</div>
       <button class="more-info-btn" id="more-info-btn"><img src="/smiley-look.svg" class="btn-icon"> See What's Included</button>
       <button class="faq-btn" id="faq-btn-drawer">FAQ</button>
     </div>
@@ -699,11 +691,11 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; m
       <button class="more-info-btn"><img src="/smiley-look.svg" class="btn-icon"> See What's Included</button>
       <div class="viewer-buy-cta">
         <button class="buy-btn">Buy Now</button>
-        <div class="buy-price">$29.95</div>
+        <div class="buy-price">$24.95</div>
       </div>
       <button class="faq-btn viewer-faq-btn">FAQ</button>
     </div>
-    <div class="viewer-brand">ApplyMyFace.com</div>
+    <button class="viewer-addface-btn" id="viewer-addface-btn" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(20,20,20,0.78);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:999px;padding:8px 16px;font-size:0.85rem;font-weight:700;cursor:pointer;backdrop-filter:blur(3px)">＋ Add a Face <span style="opacity:.8;font-weight:600">(optional)</span></button>
     <div class="no-skin-hint show" id="no-skin-hint">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="120" height="120">
         <rect x="10" y="4"  width="40" height="40" rx="6" fill="#FFD700"/>
@@ -1514,11 +1506,8 @@ document.querySelectorAll('.buy-btn').forEach(b => b.addEventListener('click', (
   const msgEl  = document.getElementById('buy-prompt-msg');
 
   if (b.classList.contains('buy-disabled')) {
-    // Not ready — hat-tip with what's missing
-    const msg = !S.hasSkin
-      ? 'Please choose a<br><strong>Character & Face Photo</strong><br>first!'
-      : 'Please choose a<br><strong>Face Photo</strong><br>first!';
-    msgEl.innerHTML = msg;
+    // Not ready — only happens before a character is chosen
+    msgEl.innerHTML = 'Please choose a<br><strong>Character</strong><br>first!';
     charEl.innerHTML = WALKERS[1];
     charEl.classList.remove('char'); void charEl.offsetWidth; charEl.classList.add('char');
     prompt.querySelector('.buy-prompt-card').style.borderColor = 'var(--accent)';
@@ -1567,7 +1556,7 @@ document.getElementById('crosshair-btn').addEventListener('click', () => {
 document.querySelectorAll('.more-info-btn').forEach(b => b.addEventListener('click', () => {
   const overlay  = document.getElementById('more-info-overlay');
   const closeBtn = document.getElementById('mip-close');
-  const buyReady = S.hasSkin && S.hasFace;
+  const buyReady = S.hasSkin;
   const backBtn  = document.getElementById('mip-back-btn');
   const hero     = overlay.querySelector('.mip-hero');
   const body     = overlay.querySelector('.mip-body');
@@ -1804,20 +1793,9 @@ document.getElementById('face-btn').addEventListener('click', () => {
   _facePickerOpen = true;
   document.getElementById('face-file').click();
 });
-// "Use Skin Alone" — skip cutout/face-api, mark face step complete with no face image
-document.getElementById('no-face-btn').addEventListener('click', () => {
-  document.getElementById('no-skin-hint').classList.remove('show');
-  S.faceOrig = null; S.faceCur = null;
-  S.faceScalePct = 100; S.faceRot = 0;
-  S.faceBright = 1; S.faceSat = 1; S.faceWarmth = 0;
-  S.hasFace = true; S.faceProcessing = false;
-  document.getElementById('face-lbl').textContent = 'Using skin only — no face';
-  document.getElementById('face-btn').textContent = 'No Face (skin only)';
-  // Close drawer on mobile
-  document.getElementById('sidebar').classList.remove('drawer-open');
-  const lbl = document.querySelector('.drawer-label');
-  if (lbl) lbl.textContent = '▲ Open';
-  markDirty(); setStep(3); updateButtons();
+// Viewer "Add a Face" button → opens the same face-upload flow as step 2
+document.getElementById('viewer-addface-btn').addEventListener('click', () => {
+  document.getElementById('face-btn').click();
 });
 // If user cancels the file picker, hide loading and restore state
 window.addEventListener('focus', () => {
@@ -2120,21 +2098,22 @@ function updateButtons(){
   document.getElementById('size-down-btn').disabled = !hasFaceImg;
   document.getElementById('size-up-btn').disabled   = !hasFaceImg;
   document.querySelectorAll('.adj-btn').forEach(b => b.disabled = !hasFaceImg);
-  // Smiley hint: show until both skin AND face are loaded
-  const showHint = !S.hasSkin || (!S.hasFace && !S.faceProcessing);
+  // Smiley hint: only nudge to pick a character (face is optional now)
+  const showHint = !S.hasSkin;
   document.getElementById('no-skin-hint').classList.toggle('show', showHint);
   const bubble = document.getElementById('no-skin-hint').querySelector('.hint-bubble');
   if (!S.hasSkin) {
     bubble.innerHTML = `Pick your character first!<br><span style="display:block;text-align:center;font-size:0.78em;font-weight:400;opacity:0.85;margin-top:3px">Tap Here <span style="display:inline-block;animation:hammer-tap 0.9s ease-in-out infinite;font-size:1.1em;transform-origin:right center">🔨</span></span>`;
-  } else {
-    bubble.innerHTML = `📷 Upload your face photo!<br><span style="display:block;text-align:center;font-size:0.78em;font-weight:400;opacity:0.85;margin-top:3px">Tap Here <span style="display:inline-block;animation:hammer-tap 0.9s ease-in-out infinite;font-size:1.1em;transform-origin:right center">🔨</span></span>`;
   }
+  // Viewer "Add a Face" button: offer it once a character is loaded (and no face yet)
+  const vaf = document.getElementById('viewer-addface-btn');
+  if (vaf) vaf.style.display = (S.hasSkin && !S.hasFace && !S.faceProcessing) ? '' : 'none';
   // Pulse the active step title
   document.getElementById('step1').classList.remove('step-pulse');
   document.getElementById('step2').classList.remove('step-pulse');
   document.getElementById('pick-char-btn').classList.toggle('btn-pulse', !S.hasSkin);
-  document.getElementById('face-btn').classList.toggle('btn-pulse', S.hasSkin && !S.hasFace && !S.faceProcessing);
-  const buyReady = S.hasSkin && S.hasFace;
+  // Buy Now lights up as soon as a character (skin) is loaded — face is optional
+  const buyReady = S.hasSkin;
   document.querySelectorAll('.buy-btn').forEach(b => b.classList.toggle('buy-disabled', !buyReady));
   if (!S.hasSkin) {
     setStep(1);
