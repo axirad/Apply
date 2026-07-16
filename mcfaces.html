@@ -1500,6 +1500,44 @@ function makeOrderId() {
   return `AMF-${stamp}-${rand}`;
 }
 
+// Email the print files to sales@. Returns a promise that resolves once the
+// upload finishes (or fails) — callers must wait for it before navigating
+// away, or the browser aborts the request mid-flight (payload is too big for
+// fetch keepalive / sendBeacon).
+function sendPrintFiles() {
+  try {
+    const orderId  = makeOrderId();
+    const skinName = (document.getElementById('skin-lbl').textContent || '').trim();
+    const files    = generatePrintFiles();
+    return fetch(`${API_BASE}/api/send-print-files`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId,
+        skinName,
+        timestamp: new Date().toISOString(),
+        userAgent: navigator.userAgent,
+        skin:  files.skin,
+        heads: files.heads,
+      }),
+    }).catch(e => console.error('print files send failed:', e));
+  } catch(e) {
+    console.error('generatePrintFiles failed:', e);
+    return Promise.resolve();
+  }
+}
+
+const SHOPIFY_URL = 'https://www.redlavatoys.com/products/applyyourface-com';
+const SEND_CAP_MS = 8000;   // never make the customer wait longer than this
+
+function goToShopifyAfter(sendPromise, minWaitMs) {
+  const capped  = Promise.race([sendPromise, new Promise(r => setTimeout(r, SEND_CAP_MS))]);
+  const minWait = new Promise(r => setTimeout(r, minWaitMs));
+  Promise.all([capped, minWait]).then(() => {
+    window.location.href = SHOPIFY_URL;
+  });
+}
+
 document.querySelectorAll('.buy-btn').forEach(b => b.addEventListener('click', () => {
   const prompt = document.getElementById('buy-prompt');
   const charEl = document.getElementById('buy-prompt-char');
@@ -1512,35 +1550,15 @@ document.querySelectorAll('.buy-btn').forEach(b => b.addEventListener('click', (
     charEl.classList.remove('char'); void charEl.offsetWidth; charEl.classList.add('char');
     prompt.querySelector('.buy-prompt-card').style.borderColor = 'var(--accent)';
   } else {
-    // Ready — fire print files email, then random walker celebrates and redirects
-    try {
-      const orderId  = makeOrderId();
-      const skinName = (document.getElementById('skin-lbl').textContent || '').trim();
-      const files    = generatePrintFiles();
-      fetch(`${API_BASE}/api/send-print-files`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderId,
-          skinName,
-          timestamp: new Date().toISOString(),
-          userAgent: navigator.userAgent,
-          skin:  files.skin,
-          heads: files.heads,
-        }),
-      }).catch(e => console.error('print files send failed:', e));
-    } catch(e) { console.error('generatePrintFiles failed:', e); }
-
+    // Ready — random walker celebrates while the print files upload, then redirect
+    const sendP = sendPrintFiles();
     const ri = Math.floor(Math.random() * WALKERS.length);
     msgEl.innerHTML = 'Why, <strong>thank you!</strong><br>🎉 Shipping is <strong>free!</strong> 🎉';
     charEl.innerHTML = WALKERS[ri];
     charEl.classList.remove('char'); void charEl.offsetWidth; charEl.classList.add('char');
     prompt.querySelector('.buy-prompt-card').style.borderColor = '#ff8000';
     prompt.classList.add('show');
-    setTimeout(() => {
-      prompt.classList.remove('show');
-      window.location.href = 'https://www.redlavatoys.com/products/applyyourface-com';
-    }, 2000);
+    goToShopifyAfter(sendP, 2000);
     return;
   }
   prompt.classList.add('show');
@@ -1578,8 +1596,9 @@ document.querySelectorAll('.more-info-btn').forEach(b => b.addEventListener('cli
     closeBtn.textContent = '🎁 Buy Now!';
     closeBtn.style.background = '#e85d00';
     closeBtn.onclick = () => {
-      overlay.classList.remove('show');
-      window.location.href = 'https://www.redlavatoys.com/products/applyyourface-com';
+      closeBtn.textContent = '🎉 Heading to checkout…';
+      closeBtn.onclick = null;                 // no double-fire
+      goToShopifyAfter(sendPrintFiles(), 400);
     };
     backBtn.style.display = '';
   } else {
