@@ -152,7 +152,9 @@ body {
 #step1.step-collapsed #upload-skin-btn,
 #step1.step-collapsed #skin-lbl { display: none !important; }
 #step1.step-collapsed .step1-summary { display: flex !important; }
-#step1.step-collapsed { background: none !important; border: none !important; padding: 0 !important; margin: 0 !important; }
+/* Keep the ✓ Character summary + Change button fully lit even while step 2 is the
+   active (and step 1 the dimmed) step */
+#step1.step-collapsed { opacity: 1 !important; background: none !important; border: none !important; padding: 0 !important; margin: 0 !important; }
 
 /* Thumbnails */
 .thumb-row { display: flex; gap: 8px; margin-top: 8px; }
