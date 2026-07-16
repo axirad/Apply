@@ -1527,7 +1527,9 @@ function sendPrintFiles() {
   }
 }
 
-const SHOPIFY_URL = 'https://www.redlavatoys.com/products/applyyourface-com';
+// ?ref=amf tells the store's product page NOT to bounce back to applymyface.com
+// (the theme redirects everyone else there) — remove it and Buy Now loops forever
+const SHOPIFY_URL = 'https://www.redlavatoys.com/products/applyyourface-com?ref=amf';
 const SEND_CAP_MS = 8000;   // never make the customer wait longer than this
 
 function goToShopifyAfter(sendPromise, minWaitMs) {
