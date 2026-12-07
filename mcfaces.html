@@ -1494,6 +1494,40 @@ function generatePrintFiles() {
   return { skin: skin64.toDataURL('image/png'), heads };
 }
 
+// Owner-only download (Thad 12-07): Ctrl+Shift+D saves the current skin as a 256 HD PNG + a 64 copy
+// + the five 1000×1000 head views. No button, no email, no checkout.
+async function ownerDownload() {
+  if (!S.hasSkin || !S.origSkin) { alert('Load a character first.'); return; }
+  compositeFace();
+  const src = S.compSkin;
+  const base = ((document.getElementById('skin-lbl').textContent || 'skin').trim()
+    .replace(/\.png$/i, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'skin') + (S.hasFace ? '_face' : '');
+  const save = (c, name) => new Promise(res => c.toBlob(b => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); res(); }, 400);
+  }, 'image/png'));
+  const sized = (w) => {
+    const c = makeCanvas(w, Math.round(w * src.height / src.width));
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    x.drawImage(src, 0, 0, c.width, c.height); return c;
+  };
+  await save(sized(256), base + '_HD_skin.png');
+  await save(sized(64), base + '_skin.png');
+  // same five head views as the print files (generatePrintFiles), drawn straight to canvases
+  const _S = SKIN_SCALE, hs = 8 * _S;
+  const views = [['front', 8*_S, 8*_S], ['back', 24*_S, 8*_S], ['left', 16*_S, 8*_S], ['right', 0, 8*_S], ['top', 8*_S, 0]];
+  for (const [name, sx, sy] of views) {
+    const c = makeCanvas(1000, 1000);
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(src, sx, sy, hs, hs, 0, 0, 1000, 1000);
+    await save(c, base + '_head_' + name + '.png');
+  }
+}
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) { e.preventDefault(); ownerDownload(); }
+});
+
 function makeOrderId() {
   const d = new Date();
   const pad = n => String(n).padStart(2, '0');
