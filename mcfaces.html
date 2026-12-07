@@ -1501,7 +1501,7 @@ async function ownerDownload() {
   compositeFace();
   const src = S.compSkin;
   const base = ((document.getElementById('skin-lbl').textContent || 'skin').trim()
-    .replace(/\.png$/i, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'skin') + (S.hasFace ? '_face' : '');
+    .replace(/\.png$/i, '').replace(/(_HD)?_skin$/i, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'skin') + (S.hasFace ? '_face' : '');
   const save = (c, name) => new Promise(res => c.toBlob(b => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
     document.body.appendChild(a); a.click();
