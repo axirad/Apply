@@ -1526,7 +1526,22 @@ async function ownerDownload() {
 }
 document.addEventListener('keydown', e => {
   if (e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) { e.preventDefault(); ownerDownload(); }
-});
+}, true);
+// Owner button: open applymyface.com/#owner once; the browser remembers it (localStorage) after that.
+(function () {
+  try {
+    if (location.hash === '#owner') localStorage.setItem('amf_owner', '1');
+    if (location.hash === '#noowner') localStorage.removeItem('amf_owner');
+    if (localStorage.getItem('amf_owner') !== '1') return;
+  } catch (e) { return; }
+  const b = document.createElement('button');
+  b.textContent = '⬇ Owner download';
+  b.title = 'Saves the HD skin, a 64 copy and the five head views (Ctrl+Shift+D)';
+  b.style.cssText = 'position:fixed;right:12px;top:12px;z-index:99999;padding:8px 12px;border:0;border-radius:8px;background:#e07a10;color:#fff;font:600 13px sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)';
+  b.onclick = () => ownerDownload();
+  document.addEventListener('DOMContentLoaded', () => document.body.appendChild(b));
+  if (document.body) document.body.appendChild(b);
+})();
 
 function makeOrderId() {
   const d = new Date();
