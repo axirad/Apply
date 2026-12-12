@@ -1147,7 +1147,8 @@ async function onSkinFile(file) {
   const img = await fileToImage(file);
   // Validate: must be 64×64 or 64×32 (or HD multiples thereof)
   const w = img.naturalWidth, h = img.naturalHeight;
-  const validSizes = [[64,64],[64,32],[128,128],[128,64],[256,256],[256,128]];
+  const validSizes = [[64,64],[64,32],[128,128],[128,64],[256,256],[256,128],
+                      [512,512],[512,256],[1024,1024],[1024,512],[2048,2048],[2048,1024]];  // big HD (owner full-res download, 12-12)
   if (!validSizes.some(([vw,vh]) => vw === w && vh === h)) {
     hideLoading();
     _skinErrorMsg('A Minecraft skin must be <strong>64×64 pixels</strong> — it\'s a flat image that wraps around a blocky 3D character like gift wrap. This file is ' + w + '×' + h + '.');
@@ -1496,12 +1497,14 @@ function generatePrintFiles() {
 
 // Owner-only download (Thad 12-07): Ctrl+Shift+D saves the current skin as a 256 HD PNG + a 64 copy
 // + the five 1000×1000 head views. No button, no email, no checkout.
+// 12-12 (Thad: "make ApplyMyFace higher res"): also saves the FULL-RES skin (2048×2048 = the working canvas,
+// 256 px per head side) — in the 256 file the face is only 32 px. The page loads it back too (validSizes).
 async function ownerDownload() {
   if (!S.hasSkin || !S.origSkin) { alert('Load a character first.'); return; }
   compositeFace();
   const src = S.compSkin;
   const base = ((document.getElementById('skin-lbl').textContent || 'skin').trim()
-    .replace(/\.png$/i, '').replace(/(_HD)?_skin$/i, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'skin') + (S.hasFace ? '_face' : '');
+    .replace(/\.png$/i, '').replace(/(_HD|_FullRes)?_skin$/i, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'skin') + (S.hasFace ? '_face' : '');
   const save = (c, name) => new Promise(res => c.toBlob(b => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
     document.body.appendChild(a); a.click();
@@ -1512,6 +1515,7 @@ async function ownerDownload() {
     const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
     x.drawImage(src, 0, 0, c.width, c.height); return c;
   };
+  await save(sized(src.width), base + '_FullRes_skin.png');
   await save(sized(256), base + '_HD_skin.png');
   await save(sized(64), base + '_skin.png');
   // same five head views as the print files (generatePrintFiles), drawn straight to canvases
