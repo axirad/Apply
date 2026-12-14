@@ -1,6 +1,8 @@
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import requests, os, configparser, smtplib, base64, io
+import json, re
+from datetime import datetime, timezone
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email.mime.image import MIMEImage
@@ -165,13 +167,31 @@ def _decode_data_url(data_url):
         data_url = data_url.split(',', 1)[1]
     return base64.b64decode(data_url)
 
+# 2026-12-14: Buy Now also saves the skin here so the stickers app
+# (stickers.redlavatoys.com, same droplet) can attach it to the matching
+# Shopify "ApplyMyFace.com" order -- see /opt/stickers/app/amf_bridge.py.
+AMF_PENDING_DIR = '/var/lib/amf_pending'
+
+def _save_amf_pending(order_id, skin_name, timestamp, skin_b64):
+    try:
+        if not skin_b64 or len(skin_b64) > 300000:
+            return
+        os.makedirs(AMF_PENDING_DIR, mode=0o755, exist_ok=True)
+        safe = re.sub(r'[^A-Za-z0-9_-]', '', str(order_id))[:60] or 'unknown'
+        rec = {'orderId': order_id, 'skinName': skin_name, 'timestamp': timestamp,
+               'received_at': datetime.now(timezone.utc).isoformat(), 'skin': skin_b64}
+        path = os.path.join(AMF_PENDING_DIR, safe + '.json')
+        with open(path, 'w') as f:
+            json.dump(rec, f)
+        os.chmod(path, 0o644)
+        print(f'  OK  AMF pending skin saved — {safe}')
+    except Exception as e:
+        print(f'  ✗  AMF pending save failed: {e}')
+
 @app.route('/api/send-print-files', methods=['POST'])
 def send_print_files():
     gmail_user = os.environ.get('GMAIL_USER', '').strip()
     gmail_pass = os.environ.get('GMAIL_APP_PASSWORD', '').strip()
-    if not gmail_user or not gmail_pass:
-        print('  ⚠  send-print-files: GMAIL_USER / GMAIL_APP_PASSWORD not set')
-        return jsonify({'status': 'email not configured'}), 500
     data = request.get_json(silent=True) or {}
     order_id  = data.get('orderId',  'unknown')
     skin_name = data.get('skinName', 'unknown')
@@ -181,6 +201,10 @@ def send_print_files():
     heads     = data.get('heads') or {}
     if not skin_b64 or not heads:
         return jsonify({'status': 'missing files'}), 400
+    _save_amf_pending(order_id, skin_name, timestamp, skin_b64)
+    if not gmail_user or not gmail_pass:
+        print('  ⚠  send-print-files: GMAIL_USER / GMAIL_APP_PASSWORD not set')
+        return jsonify({'status': 'email not configured'}), 500
     try:
         msg = MIMEMultipart()
         msg['Subject'] = f'🎉 ApplyMyFace Order Pending — {order_id} — {skin_name}'
