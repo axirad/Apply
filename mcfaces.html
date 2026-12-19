@@ -442,7 +442,18 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; m
 .mip-bullets li { color: #eee; font-size: 0.92rem; line-height: 1.4; padding-left: 24px; position: relative; }
 .mip-bullets li::before { content: '✦'; position: absolute; left: 0; color: #ff8000; font-size: 0.75rem; top: 2px; }
 .mip-section { font-size: 1rem; font-weight: 700; color: #ff8000; margin: 18px 0 10px; }
-.mip-accessories { width: 100%; border-radius: 10px; display: block; }
+/* What's included (2026-12-19): all 5 pieces, the lights go off and on. Same pictures as redlavatoys.com */
+.mip-gear { position: relative; border-radius: 10px; overflow: hidden; background: #fff; container-type: inline-size; }
+.mip-gear img { display: block; width: 100%; height: auto; }
+.mip-gear .off { position: absolute; inset: 0; opacity: 0; animation: mip-lights 8s infinite; }
+.mip-gear em { position: absolute; bottom: 5%; width: 34%; font-style: normal; font-weight: 800; font-size: 16px; font-size: 4.3cqw; line-height: 1.2; text-align: center; color: #d9341c; }
+.mip-gear .off em { color: #6dffbe; }
+.mip-gear em:nth-of-type(1) { left: 1.5%; } .mip-gear em:nth-of-type(2) { right: 1.5%; }
+@keyframes mip-lights { 0%, 44% { opacity: 0; } 50%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.mip-note { margin: 8px 0 12px; color: #aaa; font-size: 0.78rem; text-align: center; }
+.mip-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mip-cards div { min-width: 0; padding: 10px 6px; border-radius: 10px; background: #fff; color: #222; font-size: 0.82rem; font-weight: 700; line-height: 1.25; text-align: center; }
+.mip-cards img { display: block; width: 100%; height: 135px; margin: 0 auto 8px; object-fit: contain; }
 .mip-close {
   background: linear-gradient(135deg,#d45000,#ff8000); color: #fff;
   border: none; border-radius: 22px; padding: 10px 36px;
@@ -1644,9 +1655,11 @@ document.querySelectorAll('.more-info-btn').forEach(b => b.addEventListener('cli
     hero.src = out.toDataURL('image/png');
     hero.style.display = '';
     body.style.paddingTop = '';
+    body.style.marginTop = '';
   } else {
     hero.style.display = 'none';
     body.style.paddingTop = '30px';
+    body.style.marginTop = '0';                // no picture to overlap: on phones the title and first lines were cut off
   }
 
   if (buyReady) {
@@ -2242,10 +2255,19 @@ function updateButtons(){
         <li style="color:var(--accent);font-weight:700">Makes the perfect personalized gift — unique every single time</li>
         <li>Durable, high-quality — built to last and show off</li>
         <li>Cape to fly!</li>
-        <li>Pickaxe and Sword for fun and survival!</li>
-        <li>Glow-in-the-Dark sword for night time adventures!</li>
+        <li>2 swords and 2 pickaxes for fun and survival!</li>
+        <li>One of each glows in the dark for night time adventures!</li>
       </ul>
-      <img class="mip-accessories" src="/assets/Accessories.jpg?v=2" alt="What's included">
+      <div class="mip-gear">
+        <img src="/assets/rlt_gear_light.jpg" loading="lazy" alt="A cape, a regular sword and pickaxe, and a glow-in-the-dark sword and pickaxe"><em>All 5 come with every figure!</em><em>Cape, 2 swords &amp; 2 pickaxes</em>
+        <div class="off" aria-hidden="true"><img src="/assets/rlt_gear_dark.jpg" loading="lazy" alt=""><em>Turn off the lights&hellip;</em><em>These 2 glow in the dark!</em></div>
+      </div>
+      <p class="mip-note">Colors of the regular sword and pickaxe may vary.</p>
+      <div class="mip-cards">
+        <div><img src="/assets/rlt_inc_cape.jpg" loading="lazy" alt="Side view of a figure walking with its cape on">Full size cape</div>
+        <div><img src="/assets/rlt_inc_parts.jpg" loading="lazy" alt="A figure taken apart into head, body, arms and legs">Interchangeable parts</div>
+        <div><img src="/assets/rlt_inc_joint.jpg" loading="lazy" alt="Close-up of a rubber grommet inside the leg joint">Rubber grommets in all the joints</div>
+      </div>
       <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px">
         <button class="mip-close" id="mip-close" style="margin:0">Got It — Let's Make One!</button>
         <button id="mip-back-btn" onclick="document.getElementById('more-info-overlay').classList.remove('show')" style="padding:5px 16px;font-size:0.72rem;font-weight:700;border:1px solid #888;border-radius:16px;background:#333;color:#ccc;cursor:pointer;white-space:nowrap;margin-left:30px">Back</button>
@@ -2261,7 +2283,7 @@ function updateButtons(){
       <div class="mip-title">Frequently Asked Questions</div>
       <ul class="mip-bullets">
         <li><strong>What exactly do I get?</strong><br>An award winning custom 4" tall Minecraft Inspired Action Figure with YOUR FACE printed on it. See What's Included for details!</li>
-        <li><strong>How does it work?</strong><br>Pick a Minecraft character skin, upload a photo of your face, and we do the rest. You'll receive a finished figure shipped to your door — including fun accessories like a cape and a Glow-in-the-Dark sword for great adventures!</li>
+        <li><strong>How does it work?</strong><br>Pick a Minecraft character skin, upload a photo of your face, and we do the rest. You'll receive a finished figure shipped to your door — including a cape, 2 swords and 2 pickaxes. One of each glows in the dark for great adventures!</li>
         <li><strong>Are they durable?</strong><br>Oh yes — we designed them after watching our 6 Grandsons destroy their action figures. Numerous design features make them pretty much kid proof. If it breaks, let us know and we'll make it right. Not dog or lawn mower proof, sorry. (It's been done!)</li>
         <li><strong>How long does it take to get it?</strong><br>Typically ships within a week and you can pick shipping options. We'll send a tracking number when your order ships. Let us know if you need it sooner and we'll try to fast track you :)</li>
         <li><strong>What photo works best?</strong><br>A clear front-facing photo with good lighting. No sunglasses or hats if possible.</li>
@@ -2275,11 +2297,6 @@ function updateButtons(){
     </div>
   </div>
 </div>
-
-<div id="acc-lightbox" onclick="this.classList.remove('show')" style="position:fixed;inset:0;z-index:900;background:rgba(0,0,0,0.88);align-items:center;justify-content:center;padding:20px;display:none">
-  <img src="/assets/Accessories.jpg" alt="What's included" style="max-width:100%;max-height:90vh;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,0.8)">
-</div>
-<style>#acc-lightbox.show{display:flex !important}</style>
 
 <div class="buy-prompt" id="buy-prompt" onclick="document.getElementById('buy-prompt').classList.remove('show')">
   <div class="buy-prompt-card">
