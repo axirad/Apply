@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ApplyMyFace.com — Put Your Face on a Skin</title>
+<title>ApplyMyFace.com — Put Your Face on an Action Figure</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script>
 if (new URLSearchParams(location.search).has('debug')) {
@@ -219,6 +219,12 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; m
 /* No-skin hint overlay */
 .no-skin-hint { display:none; position:absolute; inset:0; flex-direction:column; align-items:center; justify-content:center; gap:18px; pointer-events:none; }
 .no-skin-hint.show { display:flex; }
+/* what this page does, in one look (goes away once a character is picked) */
+.amf-intro { display:flex; align-items:center; gap:30px; max-width:760px; padding:0 20px; margin-bottom:14px; color:#fff; }
+.amf-art { display:flex; align-items:center; flex:0 0 auto; max-width:50%; overflow:hidden; font-size:0; } .amf-art img { display:block; height:190px; width:auto; } .amf-art img:first-child { height:165px; } .amf-art svg { width:54px; height:36px; margin-bottom:20px; } .amf-art path { fill:none; stroke:#ffc21a; stroke-width:8; stroke-linecap:round; stroke-linejoin:round; }
+.amf-h { font-size:2.3rem; font-weight:800; line-height:1.12; } .amf-h em { font-style:normal; color:#ffb020; } .amf-p { margin-top:10px; color:#eee; font-size:1.2rem; font-weight:600; line-height:1.35; }
+@media (max-width:1100px) { .amf-intro { gap:18px; } .amf-art img { height:140px; } .amf-art img:first-child { height:122px; } .amf-h { font-size:1.7rem; } .amf-p { font-size:1.05rem; } }
+@media (max-width:768px) { .amf-intro { position:absolute; top:0; left:0; right:0; box-sizing:border-box; height:calc(15vh + 66px); height:calc(15dvh + 66px); max-width:none; margin:0; padding:6px 12px; gap:12px; justify-content:center; } .amf-art img { height:118px; } .amf-art img:first-child { height:100px; } .amf-art svg { width:26px; height:17px; margin-bottom:10px; } .amf-h { font-size:1.3rem; } .amf-p { margin-top:6px; font-size:.92rem; } }
 .hint-bubble { background:#fff; color:#222; border-radius:14px; padding:10px 20px; font-size:1rem; font-weight:700; box-shadow:0 4px 16px rgba(0,0,0,0.4); animation: hint-blink 1.3s ease-in-out infinite; pointer-events:auto; cursor:pointer; }
 .hint-arrow  { font-size:2rem; animation: hint-blink 1.3s ease-in-out infinite; }
 @keyframes hint-blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
@@ -716,6 +722,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; m
     </div>
     <button class="viewer-addface-btn" id="viewer-addface-btn" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(20,20,20,0.78);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:999px;padding:8px 16px;font-size:0.85rem;font-weight:700;cursor:pointer;backdrop-filter:blur(3px)">＋ Add a Face <span style="opacity:.8;font-weight:600">(optional)</span></button>
     <div class="no-skin-hint show" id="no-skin-hint">
+      <div class="amf-intro"><div class="amf-art"><img src="/assets/rlt_own_photo.png?v=1" alt="A cartoon photo of a smiling kid"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 52Q52 6 104 38M104 38l-27-7M104 38L88 61"/></svg><img src="/assets/rlt_own_facefig.png?v=1" alt="An action figure with the same face"></div><div><div class="amf-h">Put <em>YOUR</em> face on an action figure!</div><div class="amf-p">Pick a character, add a face photo, and we&rsquo;ll make it real.</div></div></div>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="120" height="120">
         <rect x="10" y="4"  width="40" height="40" rx="6" fill="#FFD700"/>
         <rect x="18" y="16" width="6"  height="6"  fill="#333"/>
