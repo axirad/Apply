@@ -372,11 +372,11 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; m
   .mobile-only  { display: flex !important; }
   .viewer-buy {
     display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px;
-    position: fixed; bottom: 90px; left: 10px; right: 10px; z-index: 149;
+    position: fixed; bottom: 84px; left: 10px; right: 10px; z-index: 149;
   }
   .viewer-buy-cta { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .viewer-buy .buy-btn  { width: 124px !important; height: 43px !important; padding: 0 !important; font-size: 0.77rem !important; }
-  .viewer-buy .buy-price { display: block; }
+  .viewer-buy .buy-price { display: block; line-height: 1; }   /* keeps Buy Now clear of the Face Adjustments button above it */
   .viewer-buy .more-info-btn { width: 116px !important; height: 40px !important; padding: 0 6px !important; font-size: 0.65rem !important; margin-bottom: 0; }
   /* hide when drawer is open */
   .layout:has(.sidebar.drawer-open) .viewer-buy { display: none; }
@@ -389,6 +389,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; m
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
   filter: drop-shadow(0 1px 4px rgba(255,120,0,0.7));
 }
+.buy-note { display: block; font-size: 0.6em; font-weight: 700; letter-spacing: 0; line-height: 1.1; text-align: center; white-space: nowrap; }
+.buy-price { text-align: center; }
 .buy-btn {
   background: linear-gradient(135deg, #d45000 0%, #ff8000 100%);
   color: #fff; font-weight: 800; font-size: 1.1rem; letter-spacing: 0.04em;
@@ -685,10 +687,10 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; m
 
     <!-- 2. Add a Face — Optional -->
     <div class="step step-dim" id="step2">
-    <div class="sec-title">2.  Add a Face <span style="font-weight:400;opacity:0.7;font-size:0.82em">— optional</span></div>
+    <div class="sec-title">2.  Add a Face <span style="font-weight:400;opacity:0.7;font-size:0.82em">— optional, $10 more</span></div>
     <button class="btn btn-blue" id="face-btn" style="width:100%">Upload Face Photo</button>
     <div class="file-lbl" id="face-lbl" style="text-align:center">No Photo Loaded</div>
-    <div class="file-lbl" style="text-align:center;font-size:0.8rem;opacity:0.75">Optional — or just hit Buy Now to order the character as-is.</div>
+    <div class="file-lbl" style="text-align:center;font-size:0.8rem;opacity:0.75;word-break:normal;overflow-wrap:break-word">$34.95 with your face. Or just hit Buy Now to order the character as-is for $24.95.</div>
 
     <div id="before-box" style="display:none"></div>
     <div id="after-box" style="display:none"></div>
@@ -720,7 +722,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; m
       </div>
       <button class="faq-btn viewer-faq-btn">FAQ</button>
     </div>
-    <button class="viewer-addface-btn" id="viewer-addface-btn" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(20,20,20,0.78);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:999px;padding:8px 16px;font-size:0.85rem;font-weight:700;cursor:pointer;backdrop-filter:blur(3px)">＋ Add a Face <span style="opacity:.8;font-weight:600">(optional)</span></button>
+    <button class="viewer-addface-btn" id="viewer-addface-btn" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(20,20,20,0.78);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:999px;padding:8px 16px;font-size:0.85rem;font-weight:700;cursor:pointer;backdrop-filter:blur(3px)">＋ Add a Face <span style="opacity:.8;font-weight:600">($10 more)</span></button>
     <div class="no-skin-hint show" id="no-skin-hint">
       <div class="amf-intro"><div class="amf-art"><img src="/assets/rlt_own_photo.png?v=1" alt="A cartoon photo of a smiling kid"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 52Q52 6 104 38M104 38l-27-7M104 38L88 61"/></svg><img src="/assets/rlt_own_facefig.png?v=1" alt="An action figure with the same face"></div><div><div class="amf-h">Put <em>YOUR</em> face on an action figure!</div><div class="amf-p">Pick a character, add a face photo, and we&rsquo;ll make it real.</div></div></div>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="120" height="120">
@@ -1611,11 +1613,25 @@ function sendPrintFiles() {
 const SHOPIFY_URL = 'https://www.redlavatoys.com/products/applyyourface-com?ref=amf';
 const SEND_CAP_MS = 8000;   // never make the customer wait longer than this
 
+// $24.95 for the character by itself, $34.95 with a face on it. The store has one choice for each
+// (same product, so the stickers app still knows the order). Change a price here AND in Shopify.
+function storeChoice() {
+  return S.hasFace ? { price: '$34.95', note: 'with your face', variant: '68012505661515' }
+                   : { price: '$24.95', note: '', variant: '42354957385803' };
+}
+function showPrice() {
+  const c = storeChoice();
+  document.querySelectorAll('.buy-price').forEach(e => {
+    e.innerHTML = c.price + (c.note ? `<span class="buy-note">${c.note}</span>` : '');
+  });
+}
+
 function goToShopifyAfter(sendPromise, minWaitMs) {
+  const url = SHOPIFY_URL + '&variant=' + storeChoice().variant;   // settled at the click, like the print files
   const capped  = Promise.race([sendPromise, new Promise(r => setTimeout(r, SEND_CAP_MS))]);
   const minWait = new Promise(r => setTimeout(r, minWaitMs));
   Promise.all([capped, minWait]).then(() => {
-    window.location.href = SHOPIFY_URL;
+    window.location.href = url;
   });
 }
 
@@ -2195,6 +2211,7 @@ function setStep(activeId) {
 
 function updateButtons(){
   const hasF = S.hasFace;
+  showPrice();
   const hasFaceImg = hasF && !!S.faceCur; // gates face-adjustment controls (no-face mode disables them)
   document.querySelector('.viewer-wrap').classList.toggle('face-loaded', hasF);
   document.getElementById('size-down-btn').disabled = !hasFaceImg;
