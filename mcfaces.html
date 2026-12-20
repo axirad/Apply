@@ -449,6 +449,10 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; m
 .mip-gear em { position: absolute; bottom: 5%; width: 34%; font-style: normal; font-weight: 800; font-size: 16px; font-size: 4.3cqw; line-height: 1.2; text-align: center; color: #d9341c; }
 .mip-gear .off em { color: #6dffbe; }
 .mip-gear em:nth-of-type(1) { left: 1.5%; } .mip-gear em:nth-of-type(2) { right: 1.5%; }
+.mip-gear .g { position: absolute; top: 4.5%; width: 25%; box-sizing: border-box; padding: 1.8% 1%; border-radius: 12px; background: #0b1511 !important; color: #86ffc8 !important; text-shadow: 0 0 5px #2bff96, 0 0 13px #2bff96; box-shadow: 0 0 14px rgba(43,255,150,.75); font-style: normal; font-weight: 800; font-size: 14px; font-size: 3.9cqw; line-height: 1.12; text-align: center; }
+.mip-gear .gl { left: 2%; } .mip-gear .gr { right: 2%; } .mip-gear .ga { position: absolute; top: 0; left: 0; width: 100%; height: 100%; } .mip-gear .ga path { fill: none; stroke: #0f8f55; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.mip-glow { display: inline-block; padding: 1px 9px 2px; border-radius: 9px; background: #0b1511 !important; color: #86ffc8 !important; text-shadow: 0 0 5px #2bff96, 0 0 13px #2bff96; font-weight: 800; white-space: nowrap; animation: mip-neon 2.6s ease-in-out infinite; }
+@keyframes mip-neon { 0%, 100% { box-shadow: 0 0 5px rgba(43,255,150,.45); } 50% { box-shadow: 0 0 16px rgba(43,255,150,.95); } }
 @keyframes mip-lights { 0%, 44% { opacity: 0; } 50%, 94% { opacity: 1; } 100% { opacity: 0; } }
 .mip-note { margin: 8px 0 12px; color: #aaa; font-size: 0.78rem; text-align: center; }
 .mip-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -2258,10 +2262,10 @@ function updateButtons(){
         <li>Durable, high-quality — built to last and show off</li>
         <li>Cape to fly!</li>
         <li>2 swords and 2 pickaxes for fun and survival!</li>
-        <li>One of each glows in the dark for night time adventures!</li>
+        <li>One of each <span class="mip-glow">glows in the dark</span> for night time adventures!</li>
       </ul>
       <div class="mip-gear">
-        <img src="/assets/rlt_gear_light.jpg" loading="lazy" alt="A cape, a regular sword and pickaxe, and a glow-in-the-dark sword and pickaxe"><em>All 5 come with every figure!</em><em>Cape, 2 swords &amp; 2 pickaxes</em>
+        <img src="/assets/rlt_gear_light.jpg?v=2" loading="lazy" alt="A cape, a regular sword and pickaxe, and a glow-in-the-dark sword and pickaxe"><em>All 5 come with every figure!</em><em>Cape, 2 swords &amp; 2 pickaxes</em><svg class="ga" viewBox="0 0 1200 1075" aria-hidden="true"><path d="M330 128Q372 128 396 168M396 168l-30-12M396 168l4-33"/><path d="M870 128Q842 130 824 166M824 166l-5-33M824 166l29-15"/></svg><i class="g gl">Glows in the dark!</i><i class="g gr">Glows in the dark!</i>
         <div class="off" aria-hidden="true"><img src="/assets/rlt_gear_dark.jpg" loading="lazy" alt=""><em>Turn off the lights&hellip;</em><em>These 2 glow in the dark!</em></div>
       </div>
       <p class="mip-note">Colors of the regular sword and pickaxe may vary.</p>
